@@ -83,6 +83,19 @@ jobs:
           # The heredoc is unquoted so these variables expand here, on the
           # runner, and arrive as literals on the server.
           ssh "$SSH_USER@$SSH_HOST" bash -euo pipefail -s <<EOF
+            # A fresh host has none of what \`make deploy\` needs, not even make.
+            # Install only what is missing, and skip apt entirely otherwise.
+            packages="git make build-essential python3 nginx certbot curl ca-certificates"
+            missing=""
+            for p in \$packages; do
+              dpkg-query -W -f='\${Status}' "\$p" 2>/dev/null | grep -q "install ok installed" || missing="\$missing \$p"
+            done
+            if [ -n "\$missing" ]; then
+              echo "Installing missing packages:\$missing"
+              sudo DEBIAN_FRONTEND=noninteractive apt-get update -q
+              sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q \$missing
+            fi
+
             # \`make deploy\` owns the deploy, including its own clone-or-pull.
             # This only covers the very first run, when there is no checkout to
             # run make from at all.
