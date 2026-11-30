@@ -233,12 +233,12 @@ deploy/pull: ## Clone the repo if missing, otherwise reset it to origin/$(DEPLOY
 	fi
 
 .PHONY: deploy/node
-deploy/node: ## Install the .nvmrc Node version via nvm
+deploy/node: ## Install nvm if missing, then the .nvmrc Node version
 	if ! [ -s "$(NVM_DIR)/nvm.sh" ]; then
-		echo "Error: nvm is not installed at $(NVM_DIR)."
-		echo "Run 'make setup/js' to install it, or install Node $(NODE_VERSION)"
-		echo "system-wide and re-run with NODE_BIN=/path/to/node."
-		exit 1
+		echo "nvm is not installed at $(NVM_DIR); installing it"
+		mkdir -p "$(NVM_DIR)"
+		curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh \
+			| NVM_DIR="$(NVM_DIR)" PROFILE=/dev/null bash
 	fi
 	cd $(DEPLOY_DIR)
 	# nvm.sh trips `set -e` while loading; it reads .nvmrc from the cwd.
