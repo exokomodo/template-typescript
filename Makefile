@@ -203,9 +203,11 @@ RENDER = sed \
 	-e 's|@CERT_DIR@|$(CERT_DIR)|g'
 
 .PHONY: deploy
-deploy: deploy/pull deploy/node ## Deploy on this host: sync, install Node, check, build, restart
-	# Re-invoked in the deploy directory so the freshly pulled Makefile runs the
-	# release, and so NODE_BIN is re-resolved after nvm may have installed Node.
+deploy: deploy/pull ## Deploy on this host: sync, install Node, check, build, restart
+	# Everything after the pull is re-invoked in the deploy directory so the
+	# freshly pulled Makefile runs it, not the copy make parsed at startup.
+	# Separate invocations so NODE_BIN is re-resolved after nvm installs Node.
+	$(MAKE) -C $(DEPLOY_DIR) deploy/node
 	$(MAKE) -C $(DEPLOY_DIR) deploy/release
 
 .PHONY: deploy/release
