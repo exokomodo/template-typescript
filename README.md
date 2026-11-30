@@ -103,11 +103,12 @@ Run on the server, in order:
 
 1. **Sync** — clones the repo if `$(DEPLOY_DIR)` has no checkout, otherwise
    fetches and hard-resets it to `origin/main`.
-2. **Node** — sources `nvm.sh` and runs `nvm install && nvm use`, so the version
-   in [.nvmrc](.nvmrc) is present before anything needs it.
-3. **Re-exec** — `make` re-invokes itself in the deploy directory, so the rest of
-   the run uses the Makefile that was just pulled and re-resolves the Node path
-   that step 2 may have just created.
+2. **Re-exec** — `make` re-invokes itself in the deploy directory, so every
+   step after the sync runs from the Makefile that was just pulled.
+3. **Node** — sources `nvm.sh` and runs `nvm install && nvm use`, so the version
+   in [.nvmrc](.nvmrc) is present before anything needs it. This is its own
+   `make` invocation, so the next one re-resolves the Node path it may have just
+   created.
 4. **Check** — `deploy/doctor`, now against the synced tree and installed Node.
 5. **Release** — `npm ci && npm run build`, install both config files, reload
    nginx, restart the service, then confirm the unit is actually active, dumping
