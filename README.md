@@ -61,6 +61,10 @@ time.
   absolute path it finds into the systemd unit.
 - A deploy user with `NOPASSWD` sudo, so CD can write `/etc` and restart units
 
+The CD workflow installs any missing apt packages from this list (`git`, `make`,
+`build-essential`, `python3`, `nginx`, `certbot`, plus `curl` and
+`ca-certificates`) before it runs `make deploy`.
+
 Nothing else needs setting up by hand — the deploy clones the repo and installs
 the Node version itself. To see what a host is still missing before deploying to
 it, run `make deploy/doctor`; every failing check prints its own fix.
